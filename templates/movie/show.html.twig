@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ movie.title }}{% endblock %}
+
+{% block body %}
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    {% if movie.poster %}
+                        <img src="{{ app.request.basePath }}/uploads/posters/{{ movie.poster }}"
+                             alt="Постер фильма {{ movie.title }}" class="img-fluid rounded w-100">
+                    {% else %}
+                        <div class="bg-secondary-subtle rounded d-flex align-items-center justify-content-center text-secondary"
+                             style="aspect-ratio: 2 / 3">Нет постера</div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-8">
+                    <h1 class="h3">{{ movie.title }} <small class="text-secondary">({{ movie.releaseYear }})</small></h1>
+                    <p>
+                        <span class="badge text-bg-warning fs-6">★ {{ movie.rating|number_format(1, '.', '') }}</span>
+                        <span class="badge text-bg-primary fs-6">{{ movie.genre.name }}</span>
+                    </p>
+
+                    <dl class="row">
+                        <dt class="col-sm-3">Режиссёр</dt>
+                        <dd class="col-sm-9">{{ movie.director ? movie.director.fullName : '—' }}</dd>
+
+                        <dt class="col-sm-3">Длительность</dt>
+                        <dd class="col-sm-9">{{ movie.duration }} мин ({{ (movie.duration // 60) }} ч {{ movie.duration % 60 }} мин)</dd>
+
+                        <dt class="col-sm-3">Актёры</dt>
+                        <dd class="col-sm-9">
+                            {% for actor in movie.actors %}
+                                <span class="badge text-bg-light border">{{ actor.fullName }}</span>
+                            {% else %}
+                                —
+                            {% endfor %}
+                        </dd>
+
+                        <dt class="col-sm-3">Описание</dt>
+                        <dd class="col-sm-9">{{ movie.description|nl2br }}</dd>
+
+                        <dt class="col-sm-3">Добавлен</dt>
+                        <dd class="col-sm-9">
+                            {{ movie.createdAt|date('d.m.Y H:i') }}
+                            {% if movie.updatedAt %}
+                                <span class="text-secondary">· обновлён {{ movie.updatedAt|date('d.m.Y H:i') }}</span>
+                            {% endif %}
+                        </dd>
+                    </dl>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ path('app_movie_index') }}" class="btn btn-outline-secondary">← Назад к списку</a>
+                        <a href="{{ path('app_movie_edit', {id: movie.id}) }}" class="btn btn-warning">Изменить</a>
+
+                        <form method="post" action="{{ path('app_movie_delete', {id: movie.id}) }}"
+                              onsubmit="return confirm('Удалить фильм «{{ movie.title|e('js') }}»? Действие нельзя отменить.');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ movie.id) }}">
+                            <button type="submit" class="btn btn-danger">Удалить</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

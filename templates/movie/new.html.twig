@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Новый фильм{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-4">Добавить фильм</h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            {{ include('movie/_form.html.twig', {
+                button_label: 'Создать',
+                cancel_url: path('app_movie_index'),
+            }) }}
+        </div>
+    </div>
+{% endblock %}

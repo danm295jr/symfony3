@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Фильмы — Каталог{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Фильмы <span class="badge text-bg-secondary">{{ movies|length }}</span></h1>
+    </div>
+
+    <form method="get" action="{{ path('app_movie_index') }}" class="row g-2 mb-4">
+        <div class="col-sm-8 col-md-6">
+            <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Поиск по названию">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Найти</button>
+            {% if q != '' %}
+                <a href="{{ path('app_movie_index') }}" class="btn btn-outline-secondary">Сбросить</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if movies is empty %}
+        <div class="alert alert-info">
+            {% if q != '' %}
+                По запросу «{{ q }}» ничего не найдено.
+            {% else %}
+                Каталог пока пуст. <a href="{{ path('app_movie_new') }}" class="alert-link">Добавьте первый фильм</a>.
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="table-responsive bg-white rounded shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 64px"></th>
+                        <th>Название</th>
+                        <th>Год</th>
+                        <th>Жанр</th>
+                        <th>Режиссёр</th>
+                        <th>Рейтинг</th>
+                        <th class="text-end">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for movie in movies %}
+                    <tr>
+                        <td>
+                            {% if movie.poster %}
+                                <img src="{{ app.request.basePath }}/uploads/posters/{{ movie.poster }}"
+                                     alt="Постер" class="rounded" style="width: 48px; height: 64px; object-fit: cover">
+                            {% else %}
+                                <div class="bg-secondary-subtle rounded" style="width: 48px; height: 64px"></div>
+                            {% endif %}
+                        </td>
+                        <td><a href="{{ path('app_movie_show', {id: movie.id}) }}" class="fw-semibold text-decoration-none">{{ movie.title }}</a></td>
+                        <td>{{ movie.releaseYear }}</td>
+                        <td>{{ movie.genre.name }}</td>
+                        <td>{{ movie.director ? movie.director.fullName : '—' }}</td>
+                        <td><span class="badge text-bg-warning">★ {{ movie.rating|number_format(1, '.', '') }}</span></td>
+                        <td class="text-end">
+                            <a href="{{ path('app_movie_show', {id: movie.id}) }}" class="btn btn-sm btn-outline-primary">Подробнее</a>
+                            <a href="{{ path('app_movie_edit', {id: movie.id}) }}" class="btn btn-sm btn-outline-warning">Изменить</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}

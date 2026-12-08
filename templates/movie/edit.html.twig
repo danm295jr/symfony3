@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Редактирование фильма{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-4">Редактирование фильма #{{ movie.id }}</h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            {% if movie.poster %}
+                <div class="mb-4">
+                    <div class="form-label">Текущий постер</div>
+                    <img src="{{ app.request.basePath }}/uploads/posters/{{ movie.poster }}"
+                         alt="Текущий постер" class="rounded" style="max-height: 200px">
+                </div>
+            {% endif %}
+
+            {{ include('movie/_form.html.twig', {
+                button_label: 'Сохранить изменения',
+                cancel_url: path('app_movie_show', {id: movie.id}),
+            }) }}
+        </div>
+    </div>
+{% endblock %}
